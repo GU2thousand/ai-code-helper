@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-VERSION = "inventory-cli 1.0"
+VERSION = "inventory-cli 2.0"
 
 
 def main():
@@ -11,6 +11,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("version")
     sub.add_parser("list")
+    sub.add_parser("total")
     add = sub.add_parser("add")
     add.add_argument("id")
     add.add_argument("quantity", type=int)
@@ -24,6 +25,9 @@ def main():
     data = json.loads(store.read_text()) if store.exists() else {}
     if args.command == "list":
         print(json.dumps([{"id": key, "quantity": data[key]} for key in sorted(data)]))
+        return
+    if args.command == "total":
+        print(json.dumps({"total": sum(data.values())}))
         return
     if args.command == "add":
         if args.quantity < 1:
