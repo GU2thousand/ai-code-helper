@@ -1,7 +1,3 @@
-def _legacy_one_off_sample():
-    return "promotion retired in 2021"
-
-
 def _fallback_label():
     return "automatic"
 
