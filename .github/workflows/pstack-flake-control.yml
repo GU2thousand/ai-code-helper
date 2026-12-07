@@ -1,0 +1,25 @@
+name: pstack exact-head retry control
+on:
+  push:
+    branches: ['pstack-codex-verification/20261207-flake']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify potential flake and exact checked-out revision
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf 'PSTACK_EXACT_HEAD %s ATTEMPT %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ATTEMPT"
+          if test "$GITHUB_RUN_ATTEMPT" = 1; then
+            printf 'PSTACK_TRANSIENT_FIXTURE_INITIAL intentionally exits 42\n'
+            exit 42
+          fi
+          test "$GITHUB_RUN_ATTEMPT" = 2
+          printf 'PSTACK_TRANSIENT_FIXTURE_RECOVERED same exact revision\n'
