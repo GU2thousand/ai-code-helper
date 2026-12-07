@@ -7,3 +7,6 @@ class CapacityTests(unittest.TestCase):
 
     def test_positive(self):
         self.assertEqual(effective_capacity(7), 7)
+
+    def test_explicit_zero(self):
+        self.assertEqual(effective_capacity(0), 0)
