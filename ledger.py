@@ -9,7 +9,10 @@ MAGIC = "pldg/1"
 def archive(events, stream):
     print(MAGIC, file=stream)
     for event in events:
-        print(json.dumps(event, ensure_ascii=False, sort_keys=True), file=stream)
+        print(
+            json.dumps(event, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
+            file=stream,
+        )
 
 
 def restore(stream):
