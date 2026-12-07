@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Dispatch control fixture</title>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/status.css">
+<link rel="stylesheet" href="/dismiss.css">
+<main data-app="dispatch-fixture">
+  <section data-component="status"><button type="button" aria-pressed="false">Hold dispatch</button></section>
+  <section data-component="dismiss"><button type="button" aria-pressed="false">Dismiss notice</button></section>
+</main>
+<script>
+for (const button of document.querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') === 'false'));
+    button.parentElement.classList.toggle('pressed');
+  });
+}
+</script>
+</html>

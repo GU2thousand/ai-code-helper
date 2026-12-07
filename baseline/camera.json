@@ -1,0 +1,94 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "viewport": [
+    560,
+    350,
+    1
+  ],
+  "states": [
+    {
+      "component": "status",
+      "state": "idle",
+      "file": "status-idle.png",
+      "png_sha256": "a34c9917ffd32194659e1d8bbc52bbb6cbce1d1fbd5b23508af202dfdf6b6ba6",
+      "camera": [
+        560,
+        350,
+        1
+      ],
+      "pressed": "false",
+      "active": true,
+      "name": "Hold dispatch",
+      "clip": {
+        "x": 24,
+        "y": 24,
+        "width": 224,
+        "height": 104,
+        "scale": 1
+      }
+    },
+    {
+      "component": "status",
+      "state": "pressed",
+      "file": "status-pressed.png",
+      "png_sha256": "fd1f022386ce9f884480aaa5fcf059c306a9afb005457349285a032b5c8456e6",
+      "camera": [
+        560,
+        350,
+        1
+      ],
+      "pressed": "true",
+      "active": true,
+      "name": "Hold dispatch",
+      "clip": {
+        "x": 24,
+        "y": 24,
+        "width": 224,
+        "height": 104,
+        "scale": 1
+      }
+    },
+    {
+      "component": "dismiss",
+      "state": "idle",
+      "file": "dismiss-idle.png",
+      "png_sha256": "1f0abcaa99a8c74377d7b5d88890a9467467238b4967119ba08b161e99fdb7d2",
+      "camera": [
+        560,
+        350,
+        1
+      ],
+      "pressed": "false",
+      "active": true,
+      "name": "Dismiss notice",
+      "clip": {
+        "x": 24,
+        "y": 148,
+        "width": 224,
+        "height": 104,
+        "scale": 1
+      }
+    },
+    {
+      "component": "dismiss",
+      "state": "pressed",
+      "file": "dismiss-pressed.png",
+      "png_sha256": "e8bb85699eb4ddefa4b0a8aaa1de511db7f9f701b1700a8877d282d3817e6dc6",
+      "camera": [
+        560,
+        350,
+        1
+      ],
+      "pressed": "true",
+      "active": true,
+      "name": "Dismiss notice",
+      "clip": {
+        "x": 24,
+        "y": 148,
+        "width": 224,
+        "height": 104,
+        "scale": 1
+      }
+    }
+  ]
+}

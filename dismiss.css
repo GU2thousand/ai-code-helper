@@ -1,0 +1,2 @@
+[data-component=dismiss] { background: #dbeafe; }
+[data-component=dismiss].pressed { background: #f3f4f6; }

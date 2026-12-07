@@ -1,0 +1,2 @@
+[data-component=status] { background: #d1fae5; }
+[data-component=status].pressed { background: #fef3c7; }
