@@ -1,2 +1,2 @@
 def effective_capacity(value):
-    return value or 4
+    return 4 if value is None else value
