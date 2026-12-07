@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+import errno
+import json
+import os
+from pathlib import Path
+import pty
+import select
+import shlex
+import subprocess
+import sys
+import tempfile
+import time
+
+REPO = Path(__file__).resolve().parents[4]
+APP = REPO / "inventory.py"
+RUNS = REPO / ".verification"
+
+
+def launch():
+    if not APP.is_file() or RUNS.is_symlink():
+        raise ValueError("Inventory entry point missing or .verification is a symlink")
+    RUNS.mkdir(exist_ok=True)
+    run = Path(tempfile.mkdtemp(prefix="inventory-", dir=RUNS))
+    (run / "data").mkdir()
+    (run / "evidence").mkdir()
+    print(run)
+
+
+def run_path(value):
+    path = Path(value).absolute()
+    if (RUNS.is_symlink() or path.parent != RUNS or
+            not path.name.startswith("inventory-") or path.is_symlink() or
+            not (path / "evidence").is_dir() or (path / "evidence").is_symlink() or
+            (path / "data").is_symlink()):
+        raise ValueError("Pass a run directory printed by launch")
+    return path
+
+
+def state(store):
+    return store.read_bytes() if store.exists() else None
+
+
+def drive(run, args):
+    if args[0] not in {"add", "list", "remove", "version"}:
+        raise ValueError("Drive requires an inventory subcommand before its arguments")
+    store = run / "data" / "inventory.json"
+    if not store.parent.is_dir() or store.is_symlink() or store.with_suffix(".tmp").is_symlink():
+        raise ValueError("Fixture data directory is unavailable or has a symlink")
+    command = [sys.executable, str(APP), "--store", str(store), *args]
+    before = state(store)
+    with tempfile.NamedTemporaryFile(mode="w+b", prefix="drive-", suffix=".log",
+                                     dir=run / "evidence", delete=False) as log:
+        log.write(f"$ {shlex.join(command)}\nstore before: {before!r}\nPTY output:\n".encode())
+        master, slave = pty.openpty()
+        output = bytearray()
+        try:
+            try:
+                child = subprocess.Popen(command, cwd=REPO, stdin=slave, stdout=slave,
+                                         stderr=slave, start_new_session=True)
+            finally:
+                os.close(slave)
+            deadline = time.monotonic() + 10
+            try:
+                while select.select([master], [], [], max(0, deadline - time.monotonic()))[0]:
+                    try:
+                        chunk = os.read(master, 65536)
+                    except OSError as exc:
+                        if exc.errno != errno.EIO:
+                            raise
+                        break
+                    if not chunk:
+                        break
+                    output.extend(chunk)
+                    log.write(chunk)
+                    if time.monotonic() >= deadline:
+                        break
+                child.wait(timeout=max(0, deadline - time.monotonic()))
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                child.wait()
+                log.write(f"\nPID {child.pid} reaped; exit {child.returncode}\n"
+                          f"store after: {state(store)!r}\n".encode())
+        finally:
+            os.close(master)
+            print(f"Evidence: {log.name}", file=sys.stderr)
+    return child.returncode, bytes(output)
+
+
+def doctor(run):
+    store = run / "data" / "inventory.json"
+    before = state(store)
+    version_code, version = drive(run, ["version"])
+    list_code, listing = drive(run, ["list"])
+    if version_code or list_code or version.strip() != b"inventory-cli 1.0":
+        raise ValueError("Unexpected CLI version or unsuccessful list")
+    rows = json.loads(listing)
+    stored = json.loads(before) if before is not None else {}
+    expected = [{"id": key, "quantity": stored[key]} for key in sorted(stored)]
+    if rows != expected or state(store) != before:
+        raise ValueError("List did not match the fixture or changed its bytes")
+    print(f"{version.decode().strip()} ready at {store}")
+
+
+def cleanup(run):
+    data = run / "data"
+    if data.exists():
+        (data / "inventory.json").unlink(missing_ok=True)
+        (data / "inventory.tmp").unlink(missing_ok=True)
+        data.rmdir()
+    print(f"Fixture data absent; evidence retained at {run / 'evidence'}")
+
+
+def main():
+    action, *args = sys.argv[1:] or [""]
+    if action == "launch" and not args:
+        launch()
+    elif action in {"doctor", "cleanup"} and len(args) == 1:
+        {"doctor": doctor, "cleanup": cleanup}[action](run_path(args[0]))
+    elif action == "drive" and len(args) >= 2:
+        code, output = drive(run_path(args[0]), args[1:])
+        sys.stdout.buffer.write(output)
+        return code if code >= 0 else 128 - code
+    else:
+        raise ValueError("Usage: verify launch | verify doctor RUN | verify drive RUN COMMAND [ARGS] | verify cleanup RUN")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        sys.exit(str(exc))
