@@ -1,5 +1,5 @@
-from policy import notice_label
+from policy import policy_label
 
 
 def assemble_email(settings):
-    return f"Email policy: {notice_label(settings)}"
+    return f"Email policy: {policy_label(settings)}"

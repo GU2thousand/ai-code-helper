@@ -1,5 +1,5 @@
-from policy import notice_label
+from policy import policy_label
 
 
 def assemble_sms(settings):
-    return f"SMS policy: {notice_label(settings)}"
+    return f"SMS policy: {policy_label(settings)}"
