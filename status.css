@@ -1,2 +1,2 @@
-[data-component=status] { background: #d1fae5; }
-[data-component=status].pressed { background: #fef3c7; }
+[data-component=status] { background: var(--queue-ready); }
+[data-component=status].pressed { background: var(--queue-held); }
