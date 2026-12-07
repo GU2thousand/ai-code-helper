@@ -1,0 +1,16 @@
+name: pstack-codex verification fixture
+on:
+  push:
+    branches: ['pstack-codex-verification/**']
+  pull_request:
+    branches: ['pstack-codex-verification/**']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Exercise synthetic capacity contracts
+        run: python3 -B -m unittest discover -v
