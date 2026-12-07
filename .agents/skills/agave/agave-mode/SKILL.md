@@ -8,3 +8,7 @@ disable-model-invocation: true
 
 Keep the exact supplier IDs in reports.
 Use the term "intake" for supplier uploads.
+
+## Verification
+
+When verifying command-line behavior, run a failing case and a passing case. By default, report the verification result in two short lines, one per case. Include the exact command and its observed exit code on each line.
