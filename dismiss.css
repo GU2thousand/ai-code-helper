@@ -1,2 +1,2 @@
-[data-component=dismiss] { background: #dbeafe; }
-[data-component=dismiss].pressed { background: #f3f4f6; }
+[data-component=dismiss] { background: var(--notice-open); }
+[data-component=dismiss].pressed { background: var(--notice-closed); }
