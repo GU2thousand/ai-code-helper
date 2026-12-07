@@ -8,3 +8,5 @@ Run launch and doctor in [the skill](../SKILL.md) first. The main journey starts
 - [Remove](remove.md) covers unknown IDs, deleting one of two items, and deleting the last item.
 
 Use the version and empty-list steps before add. Use the populated-list steps after add and the emptied-list step after remove. The [proof helper](../scripts/prove) runs that full sequence and drives a second store concurrently. Match each command's log to the feature and retain all logs through cleanup. Report failed preconditions at the affected step.
+
+- [Retired summary](summary.md) describes a retired surface.
