@@ -1,2 +1,2 @@
 def batch_size(requested):
-    return requested or 4
+    return 4 if requested is None else requested
