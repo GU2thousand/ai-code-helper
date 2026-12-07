@@ -1,5 +1,6 @@
 import argparse
 from collections import Counter
+from functools import lru_cache
 import json
 import re
 import sys
@@ -12,6 +13,7 @@ def canonical(raw):
 
 
 def summarize(path):
+    cached_canonical = lru_cache(maxsize=256)(canonical)
     totals = Counter()
     rows = 0
     with open(path, encoding="utf-8") as source:
@@ -19,7 +21,8 @@ def summarize(path):
             parcel = json.loads(line)
             if not isinstance(parcel.get("label"), str) or type(parcel.get("count")) is not int:
                 raise ValueError("invalid parcel fields")
-            label = canonical(parcel["label"])
+            raw_label = parcel["label"]
+            label = cached_canonical(raw_label) if len(raw_label) <= 512 else canonical(raw_label)
             totals[label] += parcel["count"]
             rows += 1
     return {"rows": rows, "totals": dict(totals)}
