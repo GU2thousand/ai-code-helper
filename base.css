@@ -1,10 +1,11 @@
 :root {
+  --ink: #172554;
   --queue-ready: #d1fae5;
   --queue-held: #fef3c7;
   --notice-open: #dbeafe;
   --notice-closed: #f3f4f6;
 }
-body { margin: 0; background: #fff; color: #172554; font: 16px Arial, sans-serif; }
+body { margin: 0; background: #fff; color: var(--ink); font: 16px Arial, sans-serif; }
 main { margin: 24px; }
 section { box-sizing: border-box; width: 224px; height: 104px; padding: 30px; margin: 0 0 20px; border: 1px solid #64748b; }
 button { background: #fff; color: inherit; font: inherit; }
