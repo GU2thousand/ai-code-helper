@@ -1,6 +1,6 @@
 ---
 name: verify-inventory
-description: Verify the Inventory CLI in isolated terminal sessions. Use to reproduce inventory add, list, remove, or version behavior and capture real output, exit status, and store changes.
+description: Verify the Inventory CLI in isolated terminal sessions. Use to reproduce inventory add, list, total, remove, or version behavior and capture real output, exit status, and store changes.
 ---
 
 # Verify Inventory CLI
@@ -19,7 +19,7 @@ Launch reserves a unique directory under `.verification/`. The store starts abse
 
 ## Doctor
 
-Run `"$verify" doctor "$run"` before driving or when a run behaves unexpectedly. It checks `inventory-cli 1.0` and a successful JSON list matching the store, then checks that the store bytes are unchanged. Expect `ready at` followed by this run's explicit store path.
+Run `"$verify" doctor "$run"` before driving and again after any drive that exits unsuccessfully. It checks `inventory-cli 2.0` and a successful JSON list matching the store, then checks that the store bytes are unchanged. Expect `ready at` followed by this run's explicit store path.
 
 ## Drive
 

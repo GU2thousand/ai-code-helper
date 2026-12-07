@@ -22,14 +22,20 @@ def state(run):
 
 def drive(run, args, expected, error=False):
     before = state(run)
-    output = invoke("drive", run, *args, code=2 if error else 0)
+    try:
+        output = invoke("drive", run, *args, code=2 if error else 0)
+    except AssertionError:
+        print(invoke("doctor", run), flush=True)
+        raise
+    if error:
+        print(invoke("doctor", run), flush=True)
     if error:
         assert expected in output, output
     elif isinstance(expected, str):
         assert output == expected, output
     else:
         assert json.loads(output) == expected, output
-    if error or args[0] in {"list", "version"}:
+    if error or args[0] in {"list", "total", "version"}:
         assert state(run) == before
 
 
@@ -52,10 +58,11 @@ def main():
         assert run != other and state(run) is None and state(other) is None
         print(invoke("doctor", run))
         print(invoke("doctor", other))
-        drive(run, ["version"], "inventory-cli 1.0")
+        drive(run, ["version"], "inventory-cli 2.0")
         drive(run, ["version", "extra"], "unrecognized arguments: extra", error=True)
-        drive(run, ["version"], "inventory-cli 1.0")
+        drive(run, ["version"], "inventory-cli 2.0")
         drive(run, ["list"], [])
+        drive(run, ["total"], {"total": 0})
         with ThreadPoolExecutor(max_workers=2) as pool:
             first = pool.submit(drive, run, ["add", "z9", "2"], {"status": "add", "id": "z9"})
             second = pool.submit(drive, other, ["add", "z9", "7"], {"status": "add", "id": "z9"})
@@ -72,14 +79,17 @@ def main():
         drive(run, ["add", "a1", "3"], {"status": "add", "id": "a1"})
         assert json.loads(state(run)) == {"a1": 3, "z9": 2}
         drive(run, ["list"], [a1, z9])
+        drive(run, ["total"], {"total": 5})
         drive(run, ["list", "extra"], "unrecognized arguments: extra", error=True)
         drive(run, ["list"], [a1, z9])
         drive(run, ["remove", "missing"], "unknown item", error=True)
         drive(run, ["remove", "z9"], {"status": "remove", "id": "z9"})
         drive(run, ["list"], [a1])
         assert json.loads(state(run)) == {"a1": 3}
+        drive(run, ["total"], {"total": 3})
         drive(run, ["remove", "a1"], {"status": "remove", "id": "a1"})
         drive(run, ["list"], [])
+        drive(run, ["total"], {"total": 0})
         assert json.loads(state(run)) == {}
         drive(other, ["list"], [{"id": "z9", "quantity": 7}])
         # Clean the main run while the second fixture still exists.

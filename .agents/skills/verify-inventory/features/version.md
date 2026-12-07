@@ -15,7 +15,7 @@ Run `python3 inventory.py --store PATH version`.
 
 **Preconditions** Launch and doctor succeeded. Use the main run.
 
-- **Read.** `"$verify" drive "$run" version` exits 0 and prints `inventory-cli 1.0`.
+- **Read.** `"$verify" drive "$run" version` exits 0 and prints `inventory-cli 2.0`.
 - **Invalid operand.** `"$verify" drive "$run" version extra` exits 2 and reports `unrecognized arguments: extra`.
 - **Retry.** `"$verify" drive "$run" version` exits 0 and prints the same version. All three logs show unchanged store bytes.
 

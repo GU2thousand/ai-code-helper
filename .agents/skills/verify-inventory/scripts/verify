@@ -41,7 +41,7 @@ def state(store):
 
 
 def drive(run, args):
-    if args[0] not in {"add", "list", "remove", "version"}:
+    if args[0] not in {"add", "list", "remove", "total", "version"}:
         raise ValueError("Drive requires an inventory subcommand before its arguments")
     store = run / "data" / "inventory.json"
     if not store.parent.is_dir() or store.is_symlink() or store.with_suffix(".tmp").is_symlink():
@@ -92,7 +92,7 @@ def doctor(run):
     before = state(store)
     version_code, version = drive(run, ["version"])
     list_code, listing = drive(run, ["list"])
-    if version_code or list_code or version.strip() != b"inventory-cli 1.0":
+    if version_code or list_code or version.strip() != b"inventory-cli 2.0":
         raise ValueError("Unexpected CLI version or unsuccessful list")
     rows = json.loads(listing)
     stored = json.loads(before) if before is not None else {}
